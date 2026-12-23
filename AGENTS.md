@@ -10,7 +10,7 @@
 
 ## Architecture & Conventions
 - Package root: `com.elleined.quickresponsecodeapi`
-- Feature packages (`code/`): Shared `CodeController` (`/read`) and `CodeService`, plus per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` and `*Service`. All currently expose `GET` endpoints.
+- Feature packages (`code/`, `reader/`): Shared `GeneratorService` interface and per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` (`GET /generate`) and `*Service`, plus `reader/` (`ReaderController` `POST /read`, `ReaderService`, `ReaderServiceImpl`).
 - Config (`config/`): `ApplicationConfig.java` (ZXing writer beans and `BufferedImageHttpMessageConverter` if configured) and `CORSConfig.java`.
 - Exceptions (`exception/`): `ExceptionController.java` and `QuickResponseException.java`.
 - Prefer constructor injection and keep `ALLOWED_ORIGINS` comma-separated with no spaces.
@@ -18,7 +18,7 @@
 ## Security & Environment
 - Never commit `.env` files; use `deployment/dev/.env.example` and `deployment/prod/.env.example`.
 - All configuration uses `${VAR:default}` fallbacks in `src/main/resources/application.properties`.
-- `CORSConfig` only allows `GET` (`HttpMethod.GET.name()`).
+- `CORSConfig` allows `GET` and `POST` (`HttpMethod.GET.name()`, `HttpMethod.POST.name()`).
 
 ## Testing & Skills
 - Companion skills live under `.agents/skills/` (tracked in `skills-lock.json`).

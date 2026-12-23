@@ -1,5 +1,6 @@
 package com.elleined.quickresponsecodeapi.exception;
 
+import com.google.zxing.NotFoundException;
 import com.google.zxing.WriterException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.MediaType;
@@ -9,6 +10,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestControllerAdvice
@@ -17,7 +19,9 @@ public class ExceptionController {
     @ExceptionHandler({
             IllegalArgumentException.class,
             QuickResponseException.class,
-            WriterException.class
+            WriterException.class,
+            NotFoundException.class,
+            IOException.class
     })
     public ResponseEntity<String> handleBadRequest(Exception ex) {
         return ResponseEntity.badRequest()
