@@ -6,13 +6,13 @@
 - **Build & Test:**
   - Windows: `.\gradlew.bat build --no-daemon`
   - macOS / Linux: `./gradlew build --no-daemon`
-- **Static Analysis:** Error Prone `4.4.0` + NullAway `0.14.4` (JSpecify mode enabled on `com.elleined.qrcodeapi`, disabled on tests).
+- **Static Analysis:** Error Prone `4.4.0` + NullAway `0.14.4` (JSpecify mode enabled on `com.elleined`, disabled on tests).
 
 ## Architecture & Conventions
-- Package root: `com.elleined.qrcodeapi`
-- Controllers (`controller/`): REST endpoints for generating QR Code, Code 128, EAN-13, PDF 417, UPC-A, and reading codes (`controller/reader/`). All currently expose `GET` endpoints.
-- Services (`service/`): Barcode/QR generation and decoding using ZXing (`com.google.zxing:core` and `javase`).
-- Config (`config/`, `CORSConfig.java`): ZXing reader/writer beans and CORS configuration.
+- Package root: `com.elleined.quickresponsecodeapi`
+- Feature packages (`code/`): Shared `CodeController` (`/read`) and `CodeService`, plus per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` and `*Service`. All currently expose `GET` endpoints.
+- Config (`config/`): `ApplicationConfig.java` (ZXing writer beans and `BufferedImageHttpMessageConverter` if configured) and `CORSConfig.java`.
+- Exceptions (`exception/`): `ExceptionController.java` and `QuickResponseException.java`.
 - Prefer constructor injection and keep `ALLOWED_ORIGINS` comma-separated with no spaces.
 
 ## Security & Environment

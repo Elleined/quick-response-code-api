@@ -1,26 +1,27 @@
-package com.elleined.qrcodeapi.service;
+package com.elleined.quickresponsecodeapi.code.pdf417;
 
+import com.elleined.quickresponsecodeapi.code.CodeService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
-import com.google.zxing.qrcode.QRCodeWriter;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import com.google.zxing.pdf417.PDF417Writer;
 import org.springframework.stereotype.Service;
 
 import java.awt.image.BufferedImage;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
-public class QRCodeService implements CodeService {
+public class PDF417Service implements CodeService {
 
-    private final QRCodeWriter qrCodeWriter;
+    private final PDF417Writer pdf417Writer;
+
+    public PDF417Service(PDF417Writer pdf417Writer) {
+        this.pdf417Writer = pdf417Writer;
+    }
 
     @Override
     public BufferedImage generate(String text, int width, int height) throws WriterException {
-        BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, width, height);
+        BitMatrix bitMatrix = pdf417Writer.encode(text, BarcodeFormat.PDF_417, width, height);
         return MatrixToImageWriter.toBufferedImage(bitMatrix);
     }
 }

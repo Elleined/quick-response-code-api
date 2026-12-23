@@ -1,22 +1,21 @@
-package com.elleined.qrcodeapi.service;
+package com.elleined.quickresponsecodeapi.code.ean13;
 
+import com.elleined.quickresponsecodeapi.code.CodeService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
-import com.google.zxing.oned.EAN13Reader;
 import com.google.zxing.oned.EAN13Writer;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.awt.image.BufferedImage;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
-public class EAN13CodeService implements CodeService {
+public class EAN13Service implements CodeService {
     private final EAN13Writer ean13Writer;
-    private final EAN13Reader ean13Reader;
+
+    public EAN13Service(EAN13Writer ean13Writer) {
+        this.ean13Writer = ean13Writer;
+    }
 
     @Override
     public BufferedImage generate(String text, int width, int height) {

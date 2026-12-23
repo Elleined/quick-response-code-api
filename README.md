@@ -6,7 +6,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
 - **Java:** 25
 - **Framework:** Spring Boot 4.2.0
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, wrapper included)
-- **Libraries:** Google ZXing 3.5.1, Springdoc OpenAPI 3.3.0, Spring HATEOAS, Spring Actuator, Lombok 1.18.48
+- **Libraries:** Google ZXing 3.5.1, Springdoc OpenAPI 3.3.0, Spring Actuator
 - **Static Analysis:** Error Prone 4.4.0, NullAway 0.14.4 (JSpecify mode)
 
 ## Prerequisites
@@ -54,7 +54,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
 1. Copy the dev environment template:
    - **macOS / Linux:** `cp deployment/dev/.env.example deployment/dev/.env`
    - **Windows (PowerShell):** `Copy-Item deployment/dev/.env.example deployment/dev/.env`
-2. Open the project in your IDE and run `QrCodeApiApplication` (optionally loading `deployment/dev/.env` in your Run Configuration — defaults are already zero-config).
+2. Open the project in your IDE and run `QuickResponseCodeAPIApplication` (optionally loading `deployment/dev/.env` in your Run Configuration — defaults are already zero-config).
 3. Verify health:
    ```text
    http://localhost:8090/api/v1/qca/actuator/health

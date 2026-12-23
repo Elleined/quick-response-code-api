@@ -5,12 +5,7 @@ plugins {
     id 'net.ltgt.errorprone' version '4.4.0'
 }
 
-group = 'com.elleined'
-version = '0.0.1-SNAPSHOT'
-description = 'API for creating and reading QR Code'
-
 ext {
-    lombokVersion = '1.18.48'
     zxingVersion = '3.5.1'
 }
 
@@ -37,11 +32,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-hateoas'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
-
-    compileOnly "org.projectlombok:lombok:${lombokVersion}"
-    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 
     errorprone "com.uber.nullaway:nullaway:0.14.4"
     errorprone "com.google.errorprone:error_prone_core:2.54.0"

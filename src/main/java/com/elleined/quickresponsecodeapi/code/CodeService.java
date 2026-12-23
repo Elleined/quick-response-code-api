@@ -1,4 +1,4 @@
-package com.elleined.qrcodeapi.service;
+package com.elleined.quickresponsecodeapi.code;
 
 import com.google.zxing.*;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
@@ -13,12 +13,14 @@ public interface CodeService {
     BufferedImage generate(String text, int width, int height) throws WriterException;
 
     static String read(String source) throws IOException, NotFoundException {
-        BufferedImage bf = ImageIO.read(new FileInputStream(source));
-        BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(
-                new BufferedImageLuminanceSource(bf)
-        ));
-        Result result = new MultiFormatReader().decode(bitmap);
-        return result.getText();
+        try (var in = new FileInputStream(source)) {
+            BufferedImage bf = ImageIO.read(in);
+            BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(
+                    new BufferedImageLuminanceSource(bf)
+            ));
+            Result result = new MultiFormatReader().decode(bitmap);
+            return result.getText();
+        }
     }
 }
 

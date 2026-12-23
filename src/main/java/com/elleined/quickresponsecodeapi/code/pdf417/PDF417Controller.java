@@ -1,8 +1,6 @@
-package com.elleined.qrcodeapi.controller;
+package com.elleined.quickresponsecodeapi.code.pdf417;
 
-import com.elleined.qrcodeapi.service.PDF417Service;
 import com.google.zxing.WriterException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,10 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.awt.image.BufferedImage;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/pdf-417")
 public class PDF417Controller {
     private final PDF417Service pdf417Service;
+
+    public PDF417Controller(PDF417Service pdf417Service) {
+        this.pdf417Service = pdf417Service;
+    }
 
     @GetMapping(value = "/generate", produces = MediaType.IMAGE_PNG_VALUE)
     public BufferedImage generate(@RequestParam("text") String text,

@@ -1,8 +1,6 @@
-package com.elleined.qrcodeapi.controller;
+package com.elleined.quickresponsecodeapi.code.code128;
 
-import com.elleined.qrcodeapi.service.Code128Service;
 import com.google.zxing.WriterException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,10 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.awt.image.BufferedImage;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/code-128")
 public class Code128Controller {
     private final Code128Service code128Service;
+
+    public Code128Controller(Code128Service code128Service) {
+        this.code128Service = code128Service;
+    }
 
     @GetMapping(value = "/generate", produces = MediaType.IMAGE_PNG_VALUE)
     public BufferedImage generate(@RequestParam("text") String text,
