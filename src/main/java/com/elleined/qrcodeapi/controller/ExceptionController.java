@@ -19,7 +19,7 @@ public class ExceptionController {
             DataException.class
     })
     public ResponseEntity<APIResponse> handleNotFoundException(DataException ex) {
-        var responseMessage = new APIResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        var responseMessage = new APIResponse(HttpStatus.BAD_REQUEST, ex.getMessage() != null ? ex.getMessage() : "Bad request");
         return new ResponseEntity<>(responseMessage, HttpStatus.BAD_REQUEST);
     }
 
@@ -27,7 +27,7 @@ public class ExceptionController {
             WriterException.class
     })
     public ResponseEntity<APIResponse> handleWriterException(WriterException ex) {
-        var responseMessage = new APIResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        var responseMessage = new APIResponse(HttpStatus.BAD_REQUEST, ex.getMessage() != null ? ex.getMessage() : "Bad request");
         return new ResponseEntity<>(responseMessage, HttpStatus.BAD_REQUEST);
     }
 

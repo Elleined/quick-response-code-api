@@ -1,53 +1,102 @@
-# qr-code-api
-API for creating and reading QR Code
+# quick-response-code-api
 
+A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (QR Code, Code 128, EAN-13, PDF 417, UPC-A) powered by Google ZXing.
 
-# 2 types of barcode
-- Linear barcode
-- 2D barcode
+## Tech Stack
+- **Java:** 25
+- **Framework:** Spring Boot 4.2.0
+- **Build Tool:** Gradle 9.9.4 (Groovy DSL, wrapper included)
+- **Libraries:** Google ZXing 3.5.1, Springdoc OpenAPI 3.3.0, Spring HATEOAS, Spring Actuator, Lombok 1.18.48
+- **Static Analysis:** Error Prone 4.4.0, NullAway 0.14.4 (JSpecify mode)
 
-# Different kinds of codes
-## UPC (Universal Product Code) 
-   - `UPC-A:` 12 digit code 6 for manufacturer id number, 5 for item number and 1 for check number
-   - `UPC-E:` 8 digit code for small packages
+## Prerequisites
+- JDK 25
+- Docker & Docker Compose (for production deployment)
+- Git
 
-## EAN (Europian Article Number) 
-- Specifically EAN-13 a 13 digit code, structured by leading "o" and a UPC-A code. Usually used  for Point of Sale scanning.
-
-## Code 128
-- Compact and high density code usually used for logistics and transportation industries for ordering and distribution.
-
-## PDF 417
-- Is a stacked linear barcode comprised of multiple 1D barcodes stacked one on top of another. Usually used for boarding passes, Identification cards, and inventory management.
-
-## QR Code
-- A 2D barcode that can contain large data in a limited space. Data such as: numeric, and alpanumeric, bytes/ binaries
-
-##### Note
-- Create folder where you will store the qr codes (Make sure that folder has read and write access)
-
-## Sample QrCode Generation Data in Linux (Ubuntu) 
+## Project Structure
+```text
+.
+├── .github/
+│   ├── workflows/ci.yml
+│   └── dependabot.yml
+├── deployment/
+│   ├── dev/.env.example
+│   └── prod/
+│       ├── .env.example
+│       └── docker-compose.yaml
+├── src/
+│   └── main/
+├── build.gradle
+├── settings.gradle
+├── gradle.properties
+├── Dockerfile
+├── AGENTS.md
+└── BRIEF.md
 ```
-destinationWithFileName: //home//path//to//my-singled-valued-qr-code.jpg
-```
+> Note: `.env` files are gitignored. Copy them from the corresponding `.env.example` files before running.
 
-## Sample QrCode Generation in Windows
-```
-destinationWithFileName: C:\\path\\to\\my-singled-valued-qr-code.jpg
-```
+## Configuration & Environment Variables
 
-# Useful Links
-## Reference
-https://www.baeldung.com/java-generating-barcodes-qr-codes
+| Variable | Dev Default | Prod Example | Description |
+| :--- | :--- | :--- | :--- |
+| `PORT` | `8090` | `8091` | HTTP server port |
+| `LOG_LEVEL` | `DEBUG` | `INFO` | Application logging level |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://your-frontend.example.com` | Comma-separated CORS origins (no spaces) |
+| `SPRING_OPENAPI_ENABLED` | `true` | `false` | Enables Swagger UI and OpenAPI docs |
+| `IMAGE_TAG` | — | `latest` | Docker image tag |
+| `CONTAINER_NAME` | — | `quick-response-code-api` | Docker container name |
+| `NETWORK_NAME` | — | `prod-quick-response-code-api-network` | Docker network name |
+| `TZ` | — | `Asia/Manila` | Container timezone |
+| `UID` / `GID` | — | `1000` / `1000` | Non-root container user/group IDs |
 
-## Code
-[Github Repository](https://github.com/eugenp/tutorials/tree/master/spring-boot-modules/spring-boot-libraries/src/main/java/com/baeldung/barcodes)  
+## Setup & Running in Development Mode
+1. Copy the dev environment template:
+   - **macOS / Linux:** `cp deployment/dev/.env.example deployment/dev/.env`
+   - **Windows (PowerShell):** `Copy-Item deployment/dev/.env.example deployment/dev/.env`
+2. Open the project in your IDE and run `QrCodeApiApplication` (optionally loading `deployment/dev/.env` in your Run Configuration — defaults are already zero-config).
+3. Verify health:
+   ```text
+   http://localhost:8090/api/v1/qca/actuator/health
+   ```
+   Expected response: `{"status":"UP"}`
 
-[Generating Barcode Sample](https://github.com/eugenp/tutorials/blob/master/spring-boot-modules/spring-boot-libraries/src/main/java/com/baeldung/barcodes/generators/ZxingBarcodeGenerator.java)  
+## Setup & Running in Production Mode (Docker)
+1. Copy the prod environment template:
+   ```bash
+   cp deployment/prod/.env.example deployment/prod/.env
+   ```
+2. Update `deployment/prod/.env`:
+   - Set `ALLOWED_ORIGINS` to your production frontend URL(s) (comma-separated, no spaces).
+   - Set `UID` and `GID` (e.g., from `id -u` and `id -g`) for the non-root `read_only: true` container.
+   - Verify `PORT=8091`, `IMAGE_TAG=latest`, and `SPRING_OPENAPI_ENABLED=false`.
+3. Pull and start the container from `deployment/prod/`:
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+4. Check status and logs:
+   ```bash
+   docker compose ps
+   docker compose logs -f
+   ```
+5. Verify health:
+   ```text
+   http://localhost:8091/api/v1/qca/actuator/health
+   ```
+   Expected response: `{"status":"UP"}`
+6. Day-2 operations:
+   - Stop: `docker compose down`
+   - Update: `docker compose pull && docker compose up -d`
 
-[Reading barcode using camera by JavaFX 1](https://github.com/karanja-simon/JavaFXQRGenerator)  
+## Access API Endpoints Easily
+- Dev Swagger UI: `http://localhost:8090/api/v1/qca/swagger-ui/index.html`
 
-[Reading barcode using camera by JavaFX 2](https://github.com/giobyte8/QRScanner)
+---
 
-# Postman
-[![Run in Postman](https://run.pstmn.io/button.svg)](https://app.getpostman.com/run-collection/26932885-f1a5f28f-d3e8-4014-9f4b-71d96e99f920?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D26932885-f1a5f28f-d3e8-4014-9f4b-71d96e99f920%26entityType%3Dcollection%26workspaceId%3D28603b1f-569b-406a-a966-85be190a9f4d)
+## Code Quality
+
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/quality_gate?project=Elleined_quick-response-code-api)](https://sonarcloud.io/summary/overall?id=Elleined_quick-response-code-api)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_quick-response-code-api&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=Elleined_quick-response-code-api)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_quick-response-code-api&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=Elleined_quick-response-code-api)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_quick-response-code-api&metric=security_rating)](https://sonarcloud.io/summary/overall?id=Elleined_quick-response-code-api)

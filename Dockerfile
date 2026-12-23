@@ -1,10 +1,7 @@
-FROM jelastic/maven:3.9.5-openjdk-21 AS build
+FROM eclipse-temurin:25-jdk-alpine
+RUN apk add --no-cache tzdata && \
+    ln -snf /usr/share/zoneinfo/Asia/Manila /etc/localtime && \
+    echo "Asia/Manila" > /etc/timezone
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-RUN mvn clean install -DskipTests
-
-FROM alpine/java:21-jdk
-WORKDIR /app
-COPY --from=build /app/target/*.jar .
-CMD ["java", "-jar", "email-sender-api.jar"]
+COPY build/libs/quick-response-code-api.jar ./quick-response-code-api.jar
+ENTRYPOINT ["java", "-jar", "quick-response-code-api.jar"]

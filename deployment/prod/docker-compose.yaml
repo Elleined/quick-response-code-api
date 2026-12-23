@@ -1,0 +1,45 @@
+services:
+  quick-response-code-api:
+    image: elleined/quick-response-code-api:${IMAGE_TAG:-latest}
+    container_name: ${CONTAINER_NAME:-quick-response-code-api}
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - TZ=${TZ:-Asia/Manila}
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
+      - PORT=${PORT:?PORT is required}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+      - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED:-false}
+    ports:
+      - "${PORT}:${PORT}"
+    networks:
+      - app-network
+    tmpfs:
+      - /tmp:size=64m
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v1/qca/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+networks:
+  app-network:
+    name: ${NETWORK_NAME:-prod-quick-response-code-api-network}
+    external: false
