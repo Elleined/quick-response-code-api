@@ -1,17 +1,16 @@
 package com.elleined.quickresponsecodeapi.code.upc;
 
-import com.elleined.quickresponsecodeapi.code.CodeService;
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.oned.UPCAWriter;
-import jakarta.validation.constraints.Pattern;
 import org.springframework.stereotype.Service;
 
 import java.awt.image.BufferedImage;
 
 @Service
-public class UPCService implements CodeService {
+public class UPCService implements GeneratorService {
     private final UPCAWriter upcaWriter;
 
     public UPCService(UPCAWriter upcaWriter) {

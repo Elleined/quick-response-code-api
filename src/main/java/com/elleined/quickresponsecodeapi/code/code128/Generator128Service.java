@@ -1,6 +1,6 @@
 package com.elleined.quickresponsecodeapi.code.code128;
 
-import com.elleined.quickresponsecodeapi.code.CodeService;
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
@@ -10,10 +10,10 @@ import org.springframework.stereotype.Service;
 import java.awt.image.BufferedImage;
 
 @Service
-public class Code128Service implements CodeService {
+public class Generator128Service implements GeneratorService {
     private final Code128Writer code128Writer;
 
-    public Code128Service(Code128Writer code128Writer) {
+    public Generator128Service(Code128Writer code128Writer) {
         this.code128Writer = code128Writer;
     }
 

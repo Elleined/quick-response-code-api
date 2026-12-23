@@ -1,6 +1,6 @@
 package com.elleined.quickresponsecodeapi.code.pdf417;
 
-import com.elleined.quickresponsecodeapi.code.CodeService;
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.awt.image.BufferedImage;
 
 @Service
-public class PDF417Service implements CodeService {
+public class PDF417Service implements GeneratorService {
 
     private final PDF417Writer pdf417Writer;
 
