@@ -57,7 +57,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
 2. Open the project in your IDE and run `QuickResponseCodeAPIApplication` (optionally loading `deployment/dev/.env` in your Run Configuration — defaults are already zero-config).
 3. Verify health:
    ```text
-   http://localhost:8090/api/v1/qca/actuator/health
+   http://localhost:8090/api/v2/quick-response-code-api/actuator/health
    ```
    Expected response: `{"status":"UP"}`
 
@@ -82,7 +82,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
    ```
 5. Verify health:
    ```text
-   http://localhost:8091/api/v1/qca/actuator/health
+   http://localhost:8091/api/v2/quick-response-code-api/actuator/health
    ```
    Expected response: `{"status":"UP"}`
 6. Day-2 operations:
@@ -90,7 +90,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
    - Update: `docker compose pull && docker compose up -d`
 
 ## Access API Endpoints Easily
-- Dev Swagger UI: `http://localhost:8090/api/v1/qca/swagger-ui/index.html`
+- Dev Swagger UI: `http://localhost:8090/api/v2/quick-response-code-api/swagger-ui/index.html`
 
 ---
 
