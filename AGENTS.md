@@ -10,9 +10,9 @@
 
 ## Architecture & Conventions
 - Package root: `com.elleined.quickresponsecodeapi`
-- Feature packages (`code/`, `reader/`): Shared `GeneratorService` interface and per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` (`GET /generate`) and `*Service`, plus `reader/` (`ReaderController` `POST /read`, `ReaderService`, `ReaderServiceImpl`).
-- Config (`config/`): `ApplicationConfig.java` (ZXing writer beans and `BufferedImageHttpMessageConverter` if configured) and `CORSConfig.java`.
-- Exceptions (`exception/`): `ExceptionController.java` and `QuickResponseException.java`.
+- Feature packages (`code/`, `reader/`): Shared concrete `GeneratorService` (backed by `MultiFormatWriter`) and per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` (`GET /generate`), plus `reader/` (`ReaderController` `POST /read`, `ReaderService`).
+- Config (`config/`): `ApplicationConfig.java` (`MultiFormatWriter` bean and `BufferedImageHttpMessageConverter`) and `CORSConfig.java`.
+- Exceptions (`exception/`): `ExceptionController.java`.
 - Prefer constructor injection and keep `ALLOWED_ORIGINS` comma-separated with no spaces.
 
 ## Security & Environment

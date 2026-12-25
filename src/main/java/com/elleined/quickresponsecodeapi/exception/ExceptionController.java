@@ -5,8 +5,6 @@ import com.google.zxing.WriterException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindException;
-import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -18,9 +16,7 @@ public class ExceptionController {
 
     @ExceptionHandler({
             IllegalArgumentException.class,
-            QuickResponseException.class,
             WriterException.class,
-            NotFoundException.class,
             IOException.class
     })
     public ResponseEntity<String> handleBadRequest(Exception ex) {
@@ -29,15 +25,11 @@ public class ExceptionController {
                 .body(ex.getMessage());
     }
 
-    @ExceptionHandler(BindException.class)
-    public ResponseEntity<List<String>> handleBindException(BindException ex) {
-        List<String> errors = ex.getBindingResult().getAllErrors().stream()
-                .map(ObjectError::getDefaultMessage)
-                .toList();
-
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<String> handleNotFoundException(NotFoundException ex) {
         return ResponseEntity.badRequest()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(errors);
+                .contentType(MediaType.TEXT_PLAIN)
+                .body("No barcode or QR code found in the image");
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
