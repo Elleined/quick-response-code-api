@@ -1,12 +1,12 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'net.ltgt.errorprone' version '4.4.0'
 }
 
 ext {
-    zxingVersion = '3.5.1'
+    zxingVersion = '3.6.0'
 }
 
 java {
