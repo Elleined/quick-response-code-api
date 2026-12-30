@@ -82,4 +82,23 @@ class BarcodeFlowIntegrationTest {
         result.andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
     }
+
+    @Test
+    void readFlow_emptyFile_returnsBadRequestTextPlain() throws Exception {
+        // Arrange
+        MockMultipartFile emptyFile = new MockMultipartFile(
+                "file",
+                "empty.png",
+                MediaType.IMAGE_PNG_VALUE,
+                new byte[0]
+        );
+
+        // Act
+        ResultActions result = mockMvc.perform(multipart("/read").file(emptyFile));
+
+        // Assert
+        result.andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
+                .andExpect(content().string("Uploaded file must not be empty"));
+    }
 }
