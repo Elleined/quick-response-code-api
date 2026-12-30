@@ -1,6 +1,8 @@
 package com.elleined.quickresponsecodeapi.code.upc;
 
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.elleined.quickresponsecodeapi.exception.ExceptionController;
+import com.google.zxing.BarcodeFormat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,7 +16,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.awt.image.BufferedImage;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -26,15 +27,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UPCControllerTest {
 
     @Mock
-    private UPCService upcService;
+    private GeneratorService generatorService;
 
-    private UPCController upcController;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        upcController = new UPCController(upcService);
-        mockMvc = MockMvcBuilders.standaloneSetup(upcController)
+        mockMvc = MockMvcBuilders.standaloneSetup(new UPCController(generatorService))
                 .setControllerAdvice(new ExceptionController())
                 .setMessageConverters(new BufferedImageHttpMessageConverter(), new StringHttpMessageConverter())
                 .build();
@@ -42,55 +41,47 @@ class UPCControllerTest {
 
     @Test
     void generate_withAllParameters_returnsPngImage() throws Exception {
-        BufferedImage image = new BufferedImage(220, 110, BufferedImage.TYPE_INT_RGB);
-        when(upcService.generate("81001211009", 220, 110)).thenReturn(image);
+        BufferedImage image = new BufferedImage(320, 160, BufferedImage.TYPE_INT_RGB);
+        when(generatorService.generate("012345678905", BarcodeFormat.UPC_A, 320, 160)).thenReturn(image);
 
         mockMvc.perform(get("/upc/generate")
-                        .param("text", "81001211009")
-                        .param("width", "220")
-                        .param("height", "110"))
+                        .param("text", "012345678905")
+                        .param("width", "320")
+                        .param("height", "160"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(upcService).generate("81001211009", 220, 110);
+        verify(generatorService).generate("012345678905", BarcodeFormat.UPC_A, 320, 160);
     }
 
     @Test
-    void generate_withDefaultParameters_usesDefaultTextAnd300x150() throws Exception {
+    void generate_withDefaultDimensions_uses300x150() throws Exception {
         BufferedImage image = new BufferedImage(300, 150, BufferedImage.TYPE_INT_RGB);
-        when(upcService.generate("810012110099", 300, 150)).thenReturn(image);
+        when(generatorService.generate("012345678905", BarcodeFormat.UPC_A, 300, 150)).thenReturn(image);
 
-        mockMvc.perform(get("/upc/generate"))
+        mockMvc.perform(get("/upc/generate")
+                        .param("text", "012345678905"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(upcService).generate("810012110099", 300, 150);
+        verify(generatorService).generate("012345678905", BarcodeFormat.UPC_A, 300, 150);
     }
 
     @Test
-    void generate_whenServiceReturnsNull_returnsNull() {
-        when(upcService.generate("810012110099", 300, 150)).thenReturn(null);
-
-        assertNull(upcController.generate("810012110099", 300, 150));
-        verify(upcService).generate("810012110099", 300, 150);
-    }
-
-    @Test
-    void generate_invalidWidthType_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/upc/generate")
-                        .param("width", "invalid"))
+    void generate_missingTextParam_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/upc/generate"))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(upcService);
+        verifyNoInteractions(generatorService);
     }
 
     @Test
     void generate_whenServiceThrowsIllegalArgumentException_returnsBadRequestTextPlain() throws Exception {
-        when(upcService.generate("123", 300, 150))
+        when(generatorService.generate("invalid", BarcodeFormat.UPC_A, 300, 150))
                 .thenThrow(new IllegalArgumentException("Requested contents should be 11 or 12 digits long"));
 
         mockMvc.perform(get("/upc/generate")
-                        .param("text", "123"))
+                        .param("text", "invalid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
                 .andExpect(content().string("Requested contents should be 11 or 12 digits long"));

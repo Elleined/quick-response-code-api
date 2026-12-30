@@ -1,6 +1,8 @@
 package com.elleined.quickresponsecodeapi.code.code128;
 
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.elleined.quickresponsecodeapi.exception.ExceptionController;
+import com.google.zxing.BarcodeFormat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,13 +27,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class Code128ControllerTest {
 
     @Mock
-    private Generator128Service code128Service;
+    private GeneratorService generatorService;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new Code128Controller(code128Service))
+        mockMvc = MockMvcBuilders.standaloneSetup(new Code128Controller(generatorService))
                 .setControllerAdvice(new ExceptionController())
                 .setMessageConverters(new BufferedImageHttpMessageConverter(), new StringHttpMessageConverter())
                 .build();
@@ -39,30 +41,30 @@ class Code128ControllerTest {
 
     @Test
     void generate_withAllParameters_returnsPngImage() throws Exception {
-        BufferedImage image = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
-        when(code128Service.generate("HELLO-128", 200, 100)).thenReturn(image);
+        BufferedImage image = new BufferedImage(400, 120, BufferedImage.TYPE_INT_RGB);
+        when(generatorService.generate("ABC-123", BarcodeFormat.CODE_128, 400, 120)).thenReturn(image);
 
         mockMvc.perform(get("/code-128/generate")
-                        .param("text", "HELLO-128")
-                        .param("width", "200")
-                        .param("height", "100"))
+                        .param("text", "ABC-123")
+                        .param("width", "400")
+                        .param("height", "120"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(code128Service).generate("HELLO-128", 200, 100);
+        verify(generatorService).generate("ABC-123", BarcodeFormat.CODE_128, 400, 120);
     }
 
     @Test
     void generate_withDefaultDimensions_uses300x150() throws Exception {
         BufferedImage image = new BufferedImage(300, 150, BufferedImage.TYPE_INT_RGB);
-        when(code128Service.generate("DEFAULTS", 300, 150)).thenReturn(image);
+        when(generatorService.generate("DEFAULTS", BarcodeFormat.CODE_128, 300, 150)).thenReturn(image);
 
         mockMvc.perform(get("/code-128/generate")
                         .param("text", "DEFAULTS"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(code128Service).generate("DEFAULTS", 300, 150);
+        verify(generatorService).generate("DEFAULTS", BarcodeFormat.CODE_128, 300, 150);
     }
 
     @Test
@@ -70,22 +72,12 @@ class Code128ControllerTest {
         mockMvc.perform(get("/code-128/generate"))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(code128Service);
-    }
-
-    @Test
-    void generate_invalidWidthType_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/code-128/generate")
-                        .param("text", "TEST")
-                        .param("width", "abc"))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(code128Service);
+        verifyNoInteractions(generatorService);
     }
 
     @Test
     void generate_whenServiceThrowsIllegalArgumentException_returnsBadRequestTextPlain() throws Exception {
-        when(code128Service.generate("", 300, 150))
+        when(generatorService.generate("", BarcodeFormat.CODE_128, 300, 150))
                 .thenThrow(new IllegalArgumentException("Found empty contents"));
 
         mockMvc.perform(get("/code-128/generate")

@@ -1,6 +1,8 @@
 package com.elleined.quickresponsecodeapi.code.qr;
 
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.elleined.quickresponsecodeapi.exception.ExceptionController;
+import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,13 +28,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class QRControllerTest {
 
     @Mock
-    private QRService qrService;
+    private GeneratorService generatorService;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new QRController(qrService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new QRController(generatorService))
                 .setControllerAdvice(new ExceptionController())
                 .setMessageConverters(new BufferedImageHttpMessageConverter(), new StringHttpMessageConverter())
                 .build();
@@ -41,7 +43,7 @@ class QRControllerTest {
     @Test
     void generate_withAllParameters_returnsPngImage() throws Exception {
         BufferedImage image = new BufferedImage(250, 250, BufferedImage.TYPE_INT_RGB);
-        when(qrService.generate("https://example.com", 250, 250)).thenReturn(image);
+        when(generatorService.generate("https://example.com", BarcodeFormat.QR_CODE, 250, 250)).thenReturn(image);
 
         mockMvc.perform(get("/qr/generate")
                         .param("text", "https://example.com")
@@ -50,20 +52,20 @@ class QRControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(qrService).generate("https://example.com", 250, 250);
+        verify(generatorService).generate("https://example.com", BarcodeFormat.QR_CODE, 250, 250);
     }
 
     @Test
     void generate_withDefaultDimensions_uses300x150() throws Exception {
         BufferedImage image = new BufferedImage(300, 150, BufferedImage.TYPE_INT_RGB);
-        when(qrService.generate("DEFAULTS", 300, 150)).thenReturn(image);
+        when(generatorService.generate("DEFAULTS", BarcodeFormat.QR_CODE, 300, 150)).thenReturn(image);
 
         mockMvc.perform(get("/qr/generate")
                         .param("text", "DEFAULTS"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(qrService).generate("DEFAULTS", 300, 150);
+        verify(generatorService).generate("DEFAULTS", BarcodeFormat.QR_CODE, 300, 150);
     }
 
     @Test
@@ -71,12 +73,12 @@ class QRControllerTest {
         mockMvc.perform(get("/qr/generate"))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(qrService);
+        verifyNoInteractions(generatorService);
     }
 
     @Test
     void generate_whenServiceThrowsWriterException_returnsBadRequestTextPlain() throws Exception {
-        when(qrService.generate("TOO_BIG", 300, 150))
+        when(generatorService.generate("TOO_BIG", BarcodeFormat.QR_CODE, 300, 150))
                 .thenThrow(new WriterException("Data too big"));
 
         mockMvc.perform(get("/qr/generate")
@@ -88,7 +90,7 @@ class QRControllerTest {
 
     @Test
     void generate_whenServiceThrowsIllegalArgumentException_returnsBadRequestTextPlain() throws Exception {
-        when(qrService.generate("", 300, 150))
+        when(generatorService.generate("", BarcodeFormat.QR_CODE, 300, 150))
                 .thenThrow(new IllegalArgumentException("Found empty contents"));
 
         mockMvc.perform(get("/qr/generate")

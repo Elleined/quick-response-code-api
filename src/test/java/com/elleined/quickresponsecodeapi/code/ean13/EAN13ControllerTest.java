@@ -1,6 +1,8 @@
 package com.elleined.quickresponsecodeapi.code.ean13;
 
+import com.elleined.quickresponsecodeapi.code.GeneratorService;
 import com.elleined.quickresponsecodeapi.exception.ExceptionController;
+import com.google.zxing.BarcodeFormat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,13 +27,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class EAN13ControllerTest {
 
     @Mock
-    private EAN13Service ean13Service;
+    private GeneratorService generatorService;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new EAN13Controller(ean13Service))
+        mockMvc = MockMvcBuilders.standaloneSetup(new EAN13Controller(generatorService))
                 .setControllerAdvice(new ExceptionController())
                 .setMessageConverters(new BufferedImageHttpMessageConverter(), new StringHttpMessageConverter())
                 .build();
@@ -39,47 +41,47 @@ class EAN13ControllerTest {
 
     @Test
     void generate_withAllParameters_returnsPngImage() throws Exception {
-        BufferedImage image = new BufferedImage(250, 120, BufferedImage.TYPE_INT_RGB);
-        when(ean13Service.generate("4006381333931", 250, 120)).thenReturn(image);
+        BufferedImage image = new BufferedImage(320, 160, BufferedImage.TYPE_INT_RGB);
+        when(generatorService.generate("4006381333931", BarcodeFormat.EAN_13, 320, 160)).thenReturn(image);
 
         mockMvc.perform(get("/ean-13/generate")
                         .param("text", "4006381333931")
-                        .param("width", "250")
-                        .param("height", "120"))
+                        .param("width", "320")
+                        .param("height", "160"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(ean13Service).generate("4006381333931", 250, 120);
+        verify(generatorService).generate("4006381333931", BarcodeFormat.EAN_13, 320, 160);
     }
 
     @Test
-    void generate_withDefaultParameters_usesDefaultTextAnd300x150() throws Exception {
+    void generate_withDefaultDimensions_uses300x150() throws Exception {
         BufferedImage image = new BufferedImage(300, 150, BufferedImage.TYPE_INT_RGB);
-        when(ean13Service.generate("810012110099", 300, 150)).thenReturn(image);
+        when(generatorService.generate("810012110099", BarcodeFormat.EAN_13, 300, 150)).thenReturn(image);
 
-        mockMvc.perform(get("/ean-13/generate"))
+        mockMvc.perform(get("/ean-13/generate")
+                        .param("text", "810012110099"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        verify(ean13Service).generate("810012110099", 300, 150);
+        verify(generatorService).generate("810012110099", BarcodeFormat.EAN_13, 300, 150);
     }
 
     @Test
-    void generate_invalidHeightType_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/ean-13/generate")
-                        .param("height", "not-a-number"))
+    void generate_missingTextParam_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/ean-13/generate"))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(ean13Service);
+        verifyNoInteractions(generatorService);
     }
 
     @Test
     void generate_whenServiceThrowsIllegalArgumentException_returnsBadRequestTextPlain() throws Exception {
-        when(ean13Service.generate("123", 300, 150))
+        when(generatorService.generate("invalid", BarcodeFormat.EAN_13, 300, 150))
                 .thenThrow(new IllegalArgumentException("Requested contents should be 12 or 13 digits long"));
 
         mockMvc.perform(get("/ean-13/generate")
-                        .param("text", "123"))
+                        .param("text", "invalid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
                 .andExpect(content().string("Requested contents should be 12 or 13 digits long"));

@@ -4,13 +4,13 @@
 `quick-response-code-api` is a stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (QR Code, Code 128, EAN-13, PDF 417, UPC-A) using Google ZXing.
 
 ## Core Flows & Endpoints
-All endpoints are served under `/api/v1/qca` and expose `GET` operations:
-- `/qr-code/generate` — generate QR Code (`image/png`)
+All endpoints are served under `/api/v2/quick-response-code-api` and expose `GET` operations for generation and `POST` for reading:
+- `/qr/generate` — generate QR Code (`image/png`)
 - `/code-128/generate` — generate Code 128 barcode (`image/png`)
 - `/ean-13/generate` — generate EAN-13 barcode (`image/png`)
 - `/pdf-417/generate` — generate PDF 417 barcode (`image/png`)
-- `/upc-a/generate` — generate UPC-A barcode (`image/png`)
-- `/read` — decode a barcode/QR code from an image
+- `/upc/generate` — generate UPC-A barcode (`image/png`)
+- `/read` — decode a barcode/QR code from an image (`POST`, `multipart/form-data`)
 
 ## Key Design Decisions
 - **Java 25 + Virtual Threads:** `spring.threads.virtual.enabled=true` for lightweight request handling.
@@ -21,4 +21,4 @@ All endpoints are served under `/api/v1/qca` and expose `GET` operations:
 ## Operations Snapshot
 - **Dev:** Port `8090`, OpenAPI/Swagger enabled (`deployment/dev/.env.example`).
 - **Prod:** Port `8091`, OpenAPI/Swagger disabled (`deployment/prod/.env.example`, `deployment/prod/docker-compose.yaml`).
-- **Health Check:** `/api/v1/qca/actuator/health` returning `{"status":"UP"}`.
+- **Health Check:** `/api/v2/quick-response-code-api/actuator/health` returning `{"status":"UP"}`.
