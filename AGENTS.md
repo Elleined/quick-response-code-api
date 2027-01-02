@@ -10,15 +10,16 @@
 
 ## Architecture & Conventions
 - Package root: `com.elleined.quickresponsecodeapi`
-- Feature packages (`code/`, `reader/`): Shared concrete `GeneratorService` (backed by `MultiFormatWriter`) and per-format subpackages (`code128/`, `ean13/`, `pdf417/`, `qr/`, `upc/`) each containing a `*Controller` (`GET /generate`), plus `reader/` (`ReaderController` `POST /read`, `ReaderService`).
-- Config (`config/`): `ApplicationConfig.java` (`MultiFormatWriter` bean and `BufferedImageHttpMessageConverter`) and `CORSConfig.java`.
+- Feature packages (`code/`, `reader/`): Shared concrete `GeneratorService` (backed by `MultiFormatWriter`) and consolidated `BarcodeGeneratorController` (`GET /{qr,code-128,ean-13,pdf-417,upc}/generate` with `@NotBlank`/`@Size` and dimension validation), plus `reader/` (`ReaderController` `POST /read`, `ReaderService` with image dimension guard).
+- Config (`config/`): `ApplicationConfig.java` (`BufferedImageHttpMessageConverter` bean) and `CORSConfig.java`.
 - Exceptions (`exception/`): `ExceptionController.java`.
 - Prefer constructor injection and keep `ALLOWED_ORIGINS` comma-separated with no spaces.
 
 ## Security & Environment
 - Never commit `.env` files; use `deployment/dev/.env.example` and `deployment/prod/.env.example`.
 - All configuration uses `${VAR:default}` fallbacks in `src/main/resources/application.properties`.
-- `CORSConfig` allows `GET` and `POST` (`HttpMethod.GET.name()`, `HttpMethod.POST.name()`).
+- `CORSConfig` injects `allowed-origins` and `allowed-methods` as `List<String>` (`GET,POST` default, comma-separated with no spaces).
+- `ExceptionController` uses `@RestControllerAdvice` and returns `ProblemDetail` directly (without `ResponseEntity`).
 
 ## Testing
 - Unit and integration tests live under `src/test/java/com/elleined/quickresponsecodeapi/` (JUnit 5, Mockito, MockMvc).

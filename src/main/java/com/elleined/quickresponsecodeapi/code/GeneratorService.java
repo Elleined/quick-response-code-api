@@ -11,11 +11,8 @@ import java.awt.image.BufferedImage;
 
 @Service
 public class GeneratorService {
-    private final MultiFormatWriter multiFormatWriter;
 
-    public GeneratorService(MultiFormatWriter multiFormatWriter) {
-        this.multiFormatWriter = multiFormatWriter;
-    }
+    private final MultiFormatWriter multiFormatWriter = new MultiFormatWriter();
 
     public BufferedImage generate(String text, BarcodeFormat format, int width, int height) throws WriterException {
         BitMatrix bitMatrix = multiFormatWriter.encode(text, format, width, height);

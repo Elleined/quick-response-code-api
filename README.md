@@ -6,7 +6,7 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
 - **Java:** 25
 - **Framework:** Spring Boot 4.2.1
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, wrapper included)
-- **Libraries:** Google ZXing 3.6.0, Springdoc OpenAPI 3.3.0, Spring Actuator
+- **Libraries:** Google ZXing 3.6.0, Springdoc OpenAPI 3.3.1, Spring Actuator
 - **Static Analysis:** Error Prone 4.4.0, NullAway 0.14.4 (JSpecify mode)
 
 ## Prerequisites
@@ -43,6 +43,8 @@ A stateless Spring Boot REST API for generating and reading 1D and 2D barcodes (
 | `PORT` | `8090` | `8091` | HTTP server port |
 | `LOG_LEVEL` | `DEBUG` | `INFO` | Application logging level |
 | `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://your-frontend.example.com` | Comma-separated CORS origins (no spaces) |
+| `ALLOWED_METHODS` | `GET,POST` | `GET,POST` | Comma-separated CORS HTTP methods (no spaces) |
+| `HEALTH_SHOW_DETAILS` | `always` | `never` | Actuator health endpoint detail visibility |
 | `SPRING_OPENAPI_ENABLED` | `true` | `false` | Enables Swagger UI and OpenAPI docs |
 | `MAX_FILE_SIZE` | `5MB` | `5MB` | Max uploaded image file size for `/read` |
 | `MAX_REQUEST_SIZE` | `5MB` | `5MB` | Max multipart request size for `/read` |

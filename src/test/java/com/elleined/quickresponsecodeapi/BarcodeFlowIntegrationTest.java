@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -52,7 +53,7 @@ class BarcodeFlowIntegrationTest {
     }
 
     @Test
-    void readFlow_invalidImageBytes_returnsBadRequestTextPlain() throws Exception {
+    void readFlow_invalidImageBytes_returnsBadRequestProblemDetail() throws Exception {
         // Arrange
         MockMultipartFile invalidFile = new MockMultipartFile(
                 "file",
@@ -66,12 +67,12 @@ class BarcodeFlowIntegrationTest {
 
         // Assert
         result.andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
-                .andExpect(content().string("Invalid or unsupported image file"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Invalid or unsupported image file"));
     }
 
     @Test
-    void generateFlow_invalidDimensions_returnsBadRequestJson() throws Exception {
+    void generateFlow_invalidDimensions_returnsBadRequestProblemDetail() throws Exception {
         // Act
         ResultActions result = mockMvc.perform(get("/qr/generate")
                 .param("text", "https://example.com")
@@ -80,11 +81,13 @@ class BarcodeFlowIntegrationTest {
 
         // Assert
         result.andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Validation failed"))
+                .andExpect(jsonPath("$.errors").isArray());
     }
 
     @Test
-    void readFlow_emptyFile_returnsBadRequestTextPlain() throws Exception {
+    void readFlow_emptyFile_returnsBadRequestProblemDetail() throws Exception {
         // Arrange
         MockMultipartFile emptyFile = new MockMultipartFile(
                 "file",
@@ -98,7 +101,20 @@ class BarcodeFlowIntegrationTest {
 
         // Assert
         result.andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
-                .andExpect(content().string("Uploaded file must not be empty"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Uploaded file must not be empty"));
+    }
+
+    @Test
+    void generateFlow_blankText_returnsBadRequestProblemDetail() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(get("/qr/generate")
+                .param("text", "   "));
+
+        // Assert
+        result.andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Validation failed"))
+                .andExpect(jsonPath("$.errors").isArray());
     }
 }

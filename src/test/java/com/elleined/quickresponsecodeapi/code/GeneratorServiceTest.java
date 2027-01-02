@@ -1,7 +1,6 @@
 package com.elleined.quickresponsecodeapi.code;
 
 import com.google.zxing.BarcodeFormat;
-import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.WriterException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GeneratorServiceTest {
 
-    private final GeneratorService generatorService = new GeneratorService(new MultiFormatWriter());
+    private final GeneratorService generatorService = new GeneratorService();
 
     @ParameterizedTest
     @CsvSource({
@@ -45,5 +44,31 @@ class GeneratorServiceTest {
         // Act / Assert
         assertThrows(IllegalArgumentException.class,
                 () -> generatorService.generate("", BarcodeFormat.QR_CODE, 300, 150));
+    }
+
+    @Test
+    void generate_negativeDimensions_throwsIllegalArgumentException() {
+        // Arrange
+        String text = "https://example.com";
+
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> generatorService.generate(text, BarcodeFormat.QR_CODE, -10, -10));
+
+        // Assert
+        assertNotNull(ex.getMessage());
+    }
+
+    @Test
+    void generate_invalidEan13Length_throwsIllegalArgumentException() {
+        // Arrange
+        String invalidEan13 = "12345";
+
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> generatorService.generate(invalidEan13, BarcodeFormat.EAN_13, 300, 150));
+
+        // Assert
+        assertNotNull(ex.getMessage());
     }
 }
