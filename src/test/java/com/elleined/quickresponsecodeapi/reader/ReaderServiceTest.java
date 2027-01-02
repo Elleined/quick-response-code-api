@@ -7,16 +7,20 @@ import com.google.zxing.client.j2se.MatrixToImageWriter;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ReaderServiceTest {
 
@@ -82,6 +86,54 @@ class ReaderServiceTest {
 
         // Act / Assert
         assertThrows(NotFoundException.class, () -> readerService.read(file));
+    }
+
+    @Test
+    void read_validCode128Png_returnsDecodedText() throws Exception {
+        // Arrange
+        String expectedText = "CODE-128-TEST";
+        BufferedImage barcodeImage = MatrixToImageWriter.toBufferedImage(
+                new MultiFormatWriter().encode(expectedText, BarcodeFormat.CODE_128, 300, 150)
+        );
+        MockMultipartFile file = toPngMultipartFile("code128.png", barcodeImage);
+
+        // Act
+        String decoded = readerService.read(file);
+
+        // Assert
+        assertEquals(expectedText, decoded);
+    }
+
+    @Test
+    void read_whenInputStreamThrowsIoException_propagatesIoException() throws IOException {
+        // Arrange
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.isEmpty()).thenReturn(false);
+        when(file.getInputStream()).thenThrow(new IOException("stream failure"));
+
+        // Act
+        IOException ex = assertThrows(IOException.class, () -> readerService.read(file));
+
+        // Assert
+        assertEquals("stream failure", ex.getMessage());
+    }
+
+    @Test
+    void read_oversizedImageDimensions_throwsIllegalArgumentException() throws Exception {
+        // Arrange
+        BufferedImage oversized = new BufferedImage(
+                ReaderService.MAX_IMAGE_DIMENSION + 1,
+                1,
+                BufferedImage.TYPE_BYTE_BINARY
+        );
+        MockMultipartFile file = toPngMultipartFile("oversized.png", oversized);
+
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> readerService.read(file));
+
+        // Assert
+        assertEquals("Image dimensions exceed maximum allowed size", ex.getMessage());
     }
 
     private MockMultipartFile toPngMultipartFile(String filename, BufferedImage image) throws Exception {

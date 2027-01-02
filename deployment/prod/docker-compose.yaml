@@ -15,7 +15,11 @@ services:
       - PORT=${PORT:?PORT is required}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+      - ALLOWED_METHODS=${ALLOWED_METHODS:-GET,POST}
+      - HEALTH_SHOW_DETAILS=${HEALTH_SHOW_DETAILS:-never}
       - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED:-false}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-5MB}
+      - MAX_REQUEST_SIZE=${MAX_REQUEST_SIZE:-5MB}
     ports:
       - "${PORT}:${PORT}"
     networks:
