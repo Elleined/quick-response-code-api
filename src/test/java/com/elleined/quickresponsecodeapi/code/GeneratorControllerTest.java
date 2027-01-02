@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
-class BarcodeGeneratorControllerTest {
+class GeneratorControllerTest {
 
     @Mock
     private GeneratorService generatorService;
@@ -36,7 +36,7 @@ class BarcodeGeneratorControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new BarcodeGeneratorController(generatorService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new GeneratorController(generatorService))
                 .setControllerAdvice(new ExceptionController())
                 .setMessageConverters(new BufferedImageHttpMessageConverter(), new JacksonJsonHttpMessageConverter())
                 .build();
@@ -44,11 +44,11 @@ class BarcodeGeneratorControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/qr/generate, https://example.com, QR_CODE, 250, 250",
-            "/code-128/generate, ABC-123, CODE_128, 400, 120",
-            "/ean-13/generate, 4006381333931, EAN_13, 320, 160",
-            "/pdf-417/generate, PDF417-DATA, PDF_417, 350, 150",
-            "/upc/generate, 012345678905, UPC_A, 320, 160"
+            "/generate/qr, https://example.com, QR_CODE, 250, 250",
+            "/generate/code-128, ABC-123, CODE_128, 400, 120",
+            "/generate/ean-13, 4006381333931, EAN_13, 320, 160",
+            "/generate/pdf-417, PDF417-DATA, PDF_417, 350, 150",
+            "/generate/upc, 012345678905, UPC_A, 320, 160"
     })
     void generate_withAllParameters_returnsPngImage(
             String path, String text, BarcodeFormat format, int width, int height
@@ -70,11 +70,11 @@ class BarcodeGeneratorControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/qr/generate, DEFAULTS, QR_CODE",
-            "/code-128/generate, DEFAULTS, CODE_128",
-            "/ean-13/generate, 810012110099, EAN_13",
-            "/pdf-417/generate, DEFAULTS, PDF_417",
-            "/upc/generate, 012345678905, UPC_A"
+            "/generate/qr, DEFAULTS, QR_CODE",
+            "/generate/code-128, DEFAULTS, CODE_128",
+            "/generate/ean-13, 810012110099, EAN_13",
+            "/generate/pdf-417, DEFAULTS, PDF_417",
+            "/generate/upc, 012345678905, UPC_A"
     })
     void generate_withDefaultDimensions_uses300x150(
             String path, String text, BarcodeFormat format
@@ -93,11 +93,11 @@ class BarcodeGeneratorControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/qr/generate",
-            "/code-128/generate",
-            "/ean-13/generate",
-            "/pdf-417/generate",
-            "/upc/generate"
+            "/generate/qr",
+            "/generate/code-128",
+            "/generate/ean-13",
+            "/generate/pdf-417",
+            "/generate/upc"
     })
     void generate_missingTextParam_returnsBadRequest(String path) throws Exception {
         // Act & Assert
@@ -114,7 +114,7 @@ class BarcodeGeneratorControllerTest {
                 .thenThrow(new WriterException("Data too big"));
 
         // Act & Assert
-        mockMvc.perform(get("/qr/generate").param("text", "TOO_BIG"))
+        mockMvc.perform(get("/generate/qr").param("text", "TOO_BIG"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Data too big"));
@@ -127,7 +127,7 @@ class BarcodeGeneratorControllerTest {
                 .thenThrow(new IllegalArgumentException("Requested contents should be 12 or 13 digits long"));
 
         // Act & Assert
-        mockMvc.perform(get("/ean-13/generate").param("text", "invalid"))
+        mockMvc.perform(get("/generate/ean-13").param("text", "invalid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Requested contents should be 12 or 13 digits long"));

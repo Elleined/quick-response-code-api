@@ -10,7 +10,7 @@
 
 ## Architecture & Conventions
 - Package root: `com.elleined.quickresponsecodeapi`
-- Feature packages (`code/`, `reader/`): Shared concrete `GeneratorService` (backed by `MultiFormatWriter`) and consolidated `BarcodeGeneratorController` (`GET /{qr,code-128,ean-13,pdf-417,upc}/generate` with `@NotBlank`/`@Size` and dimension validation), plus `reader/` (`ReaderController` `POST /read`, `ReaderService` with image dimension guard).
+- Feature packages (`code/`, `reader/`): Shared concrete `GeneratorService` (backed by `MultiFormatWriter`) and consolidated `GeneratorController` (`GET /{qr,code-128,ean-13,pdf-417,upc}/generate` with `@NotBlank`/`@Size` and dimension validation), plus `reader/` (`ReaderController` `POST /read`, `ReaderService` with image dimension guard).
 - Config (`config/`): `ApplicationConfig.java` (`BufferedImageHttpMessageConverter` bean) and `CORSConfig.java`.
 - Exceptions (`exception/`): `ExceptionController.java`.
 - Prefer constructor injection and keep `ALLOWED_ORIGINS` comma-separated with no spaces.

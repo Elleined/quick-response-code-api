@@ -28,7 +28,7 @@ class BarcodeFlowIntegrationTest {
     void generateAndReadQrFlow_validText_roundTripsSuccessfully() throws Exception {
         // Arrange
         String expectedText = "https://example.com/integration-test";
-        byte[] qrPngBytes = mockMvc.perform(get("/qr/generate")
+        byte[] qrPngBytes = mockMvc.perform(get("/generate/qr")
                         .param("text", expectedText)
                         .param("width", "300")
                         .param("height", "300"))
@@ -74,7 +74,7 @@ class BarcodeFlowIntegrationTest {
     @Test
     void generateFlow_invalidDimensions_returnsBadRequestProblemDetail() throws Exception {
         // Act
-        ResultActions result = mockMvc.perform(get("/qr/generate")
+        ResultActions result = mockMvc.perform(get("/generate/qr")
                 .param("text", "https://example.com")
                 .param("width", "0")
                 .param("height", "5000"));
@@ -108,7 +108,7 @@ class BarcodeFlowIntegrationTest {
     @Test
     void generateFlow_blankText_returnsBadRequestProblemDetail() throws Exception {
         // Act
-        ResultActions result = mockMvc.perform(get("/qr/generate")
+        ResultActions result = mockMvc.perform(get("/generate/qr")
                 .param("text", "   "));
 
         // Assert
