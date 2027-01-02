@@ -2,7 +2,7 @@
 
 ## Stack & Commands
 - **Java:** 25 (Gradle toolchain)
-- **Framework:** Spring Boot 4.2.0 (Gradle Groovy DSL, wrapper `9.9.4`)
+- **Framework:** Spring Boot 4.2.1 (Gradle Groovy DSL, wrapper `9.9.4`)
 - **Build & Test:**
   - Windows: `.\gradlew.bat build --no-daemon`
   - macOS / Linux: `./gradlew build --no-daemon`
@@ -20,5 +20,5 @@
 - All configuration uses `${VAR:default}` fallbacks in `src/main/resources/application.properties`.
 - `CORSConfig` allows `GET` and `POST` (`HttpMethod.GET.name()`, `HttpMethod.POST.name()`).
 
-## Testing & Skills
-- Companion skills live under `.agents/skills/` (tracked in `skills-lock.json`).
+## Testing
+- Unit and integration tests live under `src/test/java/com/elleined/quickresponsecodeapi/` (JUnit 5, Mockito, MockMvc).

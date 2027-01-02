@@ -15,12 +15,6 @@ java {
     }
 }
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
-}
-
 repositories {
     mavenCentral()
 }
@@ -69,5 +63,4 @@ tasks.named('jar') {
 
 tasks.named('test') {
     useJUnitPlatform()
-    failOnNoDiscoveredTests = false
 }
